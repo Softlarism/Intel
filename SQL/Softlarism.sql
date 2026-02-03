@@ -4,13 +4,13 @@ use softlarism;
 show databases;
 
 create table USUARIOS(
-id_usuario int primary key not null,
+id_usuario int primary key auto_increment,
 telefono varchar(10),
-contrasena varchar(12),
+contrasena varchar(255),
 nombre varchar(50),
 apellido varchar(50),
 cp1 varchar(5),
-numero varchar(7)
+numero varchar(255)
 );
 
 create table COMUNIDAD(

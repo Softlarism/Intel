@@ -2,13 +2,17 @@ package com.example.Softlarism.Controller;
 
 import com.example.Softlarism.Dto.UsuariosDto;
 import com.example.Softlarism.Model.Usuarios;
+import com.example.Softlarism.Repository.UsuariosRepository;
 import com.example.Softlarism.Service.UsuariosService;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RequestMapping ("/Softlarism/api")
@@ -16,6 +20,8 @@ import java.util.stream.Collectors;
 @CrossOrigin (origins = "*")
 @AllArgsConstructor
 public class UsuariosController {
+    @Autowired
+    private UsuariosRepository usuariosRepository;
     private final UsuariosService usuariosService;
     private List<UsuariosDto> usuariosDtos;
 
@@ -132,5 +138,39 @@ public class UsuariosController {
                 .contrasena(aux.getContrasena())
                 .cp1(aux.getCp1()).numero(aux.getNumero())
                 .build());
+    }
+
+    // los endpoins
+    @PostMapping ("/Usuarios/registro")
+    public ResponseEntity<?> registrarUsuario(@RequestBody Usuarios usuarios){
+        try{
+            Optional<Usuarios> usuariosExistente = usuariosRepository.findByTelefono(usuarios.getTelefono());
+            if (usuariosExistente.isPresent()){
+                return ResponseEntity.status(400).body("El telefono ya esta registrado");
+            }
+
+            Usuarios nuevosUsuarios = usuariosRepository.save(usuarios);
+            return ResponseEntity.ok(nuevosUsuarios);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error al registrar usuario: "+ e.getMessage());
+        }
+    }
+
+    @PostMapping("/Usuarios/login")
+    public ResponseEntity<?> login(@RequestBody Map<String,String> credenciales){
+        try {
+            String telefono = credenciales.get("telefono");
+            String contrasena = credenciales.get("contrasena");
+
+            Optional<Usuarios> usuarios = usuariosRepository.findByTelefonoAndContrasena(telefono,contrasena);
+
+            if (usuarios.isPresent()){
+                return ResponseEntity.ok(usuarios.get());
+            }else {
+                return ResponseEntity.status(401).body("Telefono o contraseña incorrectos");
+            }
+        }catch (Exception e){
+            return ResponseEntity.status(500).body("Error en el login: "+ e.getMessage());
+        }
     }
 }
